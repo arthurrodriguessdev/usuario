@@ -1,4 +1,4 @@
-package com.projeto.usuario.usuario.business.dto.endereco;
+package com.projeto.usuario.usuario.business.dto.request.endereco;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

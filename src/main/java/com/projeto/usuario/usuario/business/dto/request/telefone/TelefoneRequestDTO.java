@@ -1,4 +1,4 @@
-package com.projeto.usuario.usuario.business.dto.telefone;
+package com.projeto.usuario.usuario.business.dto.request.telefone;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

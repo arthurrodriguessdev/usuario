@@ -2,14 +2,16 @@ package com.projeto.usuario.usuario.controller;
 
 import com.projeto.usuario.usuario.business.UsuarioService;
 import com.projeto.usuario.usuario.business.ViaCepService;
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoResponseDTO;
-import com.projeto.usuario.usuario.business.dto.LoginRequestDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneRequestDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneResponseDTO;
-import com.projeto.usuario.usuario.business.dto.ViaCepResponseDTO;
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoRequestDTO;
-import com.projeto.usuario.usuario.business.dto.usuario.UsuarioRequestDTO;
-import com.projeto.usuario.usuario.business.dto.usuario.UsuarioResponseDTO;
+import com.projeto.usuario.usuario.business.dto.request.auth.LoginRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.auth.RefreshTokenDTORequest;
+import com.projeto.usuario.usuario.business.dto.request.endereco.EnderecoRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.telefone.TelefoneRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.usuario.UsuarioRequestDTO;
+import com.projeto.usuario.usuario.business.dto.response.ViaCepResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.auth.LoginDTOResponse;
+import com.projeto.usuario.usuario.business.dto.response.endereco.EnderecoResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.telefone.TelefoneResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.usuario.UsuarioResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -90,8 +92,14 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody @Valid LoginRequestDTO loginRequestDTO){
+    public ResponseEntity<LoginDTOResponse> login(@RequestBody @Valid LoginRequestDTO loginRequestDTO){
         return ResponseEntity.ok(usuarioService.autenticarUsuario(loginRequestDTO));
+    }
+
+    @PostMapping("/auth/refresh")
+    public ResponseEntity<String> refreshToken(@RequestBody @Valid RefreshTokenDTORequest refreshTokenDTORequest){
+        return ResponseEntity.ok()
+                .body(usuarioService.refreshToken(refreshTokenDTORequest));
     }
 
     @GetMapping("/enderecos/cep")

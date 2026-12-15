@@ -29,12 +29,15 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        JwtRequestFilter jwtRequestFilter = new JwtRequestFilter(jwtUtil, userDetailsService);
+        JwtRequestFilter jwtRequestFilter = new JwtRequestFilter(
+                jwtUtil, userDetailsService, versaoAPI + "usuarios/auth/refresh");
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(versaoAPI + "usuarios/login").permitAll()
+                        .requestMatchers(
+                                versaoAPI + "usuarios/login",
+                                versaoAPI + "usuarios/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.GET, versaoAPI + "usuarios/enderecos/cep").permitAll()
                         .requestMatchers(HttpMethod.POST, versaoAPI + "usuarios").permitAll()
                         .requestMatchers(versaoAPI + "usuarios/**").authenticated()

@@ -1,23 +1,27 @@
 package com.projeto.usuario.usuario.business;
 
 import com.projeto.usuario.usuario.business.converter.UsuarioMapper;
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoRequestDTO;
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoResponseDTO;
-import com.projeto.usuario.usuario.business.dto.LoginRequestDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneRequestDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneResponseDTO;
-import com.projeto.usuario.usuario.business.dto.usuario.UsuarioRequestDTO;
-import com.projeto.usuario.usuario.business.dto.usuario.UsuarioResponseDTO;
+import com.projeto.usuario.usuario.business.dto.request.auth.LoginRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.auth.RefreshTokenDTORequest;
+import com.projeto.usuario.usuario.business.dto.request.endereco.EnderecoRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.telefone.TelefoneRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.usuario.UsuarioRequestDTO;
+import com.projeto.usuario.usuario.business.dto.response.auth.LoginDTOResponse;
+import com.projeto.usuario.usuario.business.dto.response.endereco.EnderecoResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.telefone.TelefoneResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.usuario.UsuarioResponseDTO;
 import com.projeto.usuario.usuario.exception.ConflictException;
 import com.projeto.usuario.usuario.exception.ResourceNotFound;
 import com.projeto.usuario.usuario.exception.UnauthorizedException;
 import com.projeto.usuario.usuario.infraestructure.entity.Endereco;
 import com.projeto.usuario.usuario.infraestructure.entity.Telefone;
 import com.projeto.usuario.usuario.infraestructure.entity.Usuario;
+import com.projeto.usuario.usuario.infraestructure.enums.TokenType;
 import com.projeto.usuario.usuario.infraestructure.repository.EnderecoRepository;
 import com.projeto.usuario.usuario.infraestructure.repository.TelefoneRepository;
 import com.projeto.usuario.usuario.infraestructure.repository.UsuarioRepository;
 import com.projeto.usuario.usuario.infraestructure.security.JwtUtil;
+import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -171,7 +175,7 @@ public class UsuarioService {
         }
     }
 
-    public String autenticarUsuario(LoginRequestDTO loginRequestDTO){
+    public LoginDTOResponse autenticarUsuario(LoginRequestDTO loginRequestDTO){
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -180,11 +184,27 @@ public class UsuarioService {
             );
 
             log.info("Usuário: {} autenticado com sucesso", loginRequestDTO.email());
-            return jwtUtil.generateToken(authentication.getName());
+
+            // Gerando o refresh token e o access token
+            String accessToken = jwtUtil.generateAccessToken(authentication.getName());
+            String refreshToken = jwtUtil.generateRefreshToken(authentication.getName());
+            return new LoginDTOResponse(accessToken, refreshToken);
 
         } catch(BadCredentialsException | UsernameNotFoundException | AuthorizationDeniedException e){
             log.error("Falha na autenticação do usuário {}. Erro: {}", loginRequestDTO.email(), e.getMessage());
             throw new UnauthorizedException("Usuário ou senha inválido", e.getCause());
+        }
+    }
+
+    public String refreshToken(RefreshTokenDTORequest refreshTokenDTORequest){
+        String refreshToken = refreshTokenDTORequest.refreshToken();
+
+        try {
+            String username = jwtUtil.extractUsername(refreshToken, TokenType.REFRESH);
+            return jwtUtil.generateAccessToken(username);
+
+        } catch(JwtException | IllegalArgumentException e){
+            throw new UnauthorizedException("Refresh token inválido ou expirado", e);
         }
     }
 }

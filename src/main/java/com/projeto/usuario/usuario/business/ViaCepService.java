@@ -1,6 +1,6 @@
 package com.projeto.usuario.usuario.business;
 
-import com.projeto.usuario.usuario.business.dto.ViaCepResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.ViaCepResponseDTO;
 import com.projeto.usuario.usuario.infraestructure.client.ViaCepClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

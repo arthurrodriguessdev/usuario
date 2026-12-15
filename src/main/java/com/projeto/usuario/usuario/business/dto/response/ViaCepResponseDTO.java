@@ -1,4 +1,4 @@
-package com.projeto.usuario.usuario.business.dto;
+package com.projeto.usuario.usuario.business.dto.response;
 
 public record ViaCepResponseDTO(
         String cep,

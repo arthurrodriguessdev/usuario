@@ -1,11 +1,11 @@
 package com.projeto.usuario.usuario.business.converter;
 
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoRequestDTO;
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoResponseDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneRequestDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneResponseDTO;
-import com.projeto.usuario.usuario.business.dto.usuario.UsuarioRequestDTO;
-import com.projeto.usuario.usuario.business.dto.usuario.UsuarioResponseDTO;
+import com.projeto.usuario.usuario.business.dto.request.endereco.EnderecoRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.telefone.TelefoneRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.usuario.UsuarioRequestDTO;
+import com.projeto.usuario.usuario.business.dto.response.endereco.EnderecoResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.telefone.TelefoneResponseDTO;
+import com.projeto.usuario.usuario.business.dto.response.usuario.UsuarioResponseDTO;
 import com.projeto.usuario.usuario.infraestructure.entity.Endereco;
 import com.projeto.usuario.usuario.infraestructure.entity.Telefone;
 import com.projeto.usuario.usuario.infraestructure.entity.Usuario;

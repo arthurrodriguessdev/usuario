@@ -1,7 +1,7 @@
-package com.projeto.usuario.usuario.business.dto.usuario;
+package com.projeto.usuario.usuario.business.dto.request.usuario;
 
-import com.projeto.usuario.usuario.business.dto.endereco.EnderecoRequestDTO;
-import com.projeto.usuario.usuario.business.dto.telefone.TelefoneRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.endereco.EnderecoRequestDTO;
+import com.projeto.usuario.usuario.business.dto.request.telefone.TelefoneRequestDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

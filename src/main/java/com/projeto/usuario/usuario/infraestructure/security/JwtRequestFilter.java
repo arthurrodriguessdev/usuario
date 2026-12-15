@@ -1,7 +1,8 @@
 package com.projeto.usuario.usuario.infraestructure.security;
 
+import com.projeto.usuario.usuario.infraestructure.enums.TokenType;
 import com.projeto.usuario.usuario.infraestructure.handler.GlobalErrorMessage;
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,10 +20,18 @@ import java.io.IOException;
 public class JwtRequestFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
+    private final String refreshEndpoint;
 
-    public JwtRequestFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
+    public JwtRequestFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService, String refreshEndpoint) {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
+        this.refreshEndpoint = refreshEndpoint;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        // O endpoint de refresh deve ser ignorado pelos filtros
+        return refreshEndpoint.equals(request.getServletPath());
     }
 
     @Override
@@ -32,27 +41,25 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         try {
             final String authorizationHeader = request.getHeader("Authorization");
 
-            if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
+            if(authorizationHeader != null && authorizationHeader.startsWith("Bearer ")){
                 final String token = authorizationHeader.substring(7);
-                final String username = jwtUtil.extractUsername(token);
+                final String username = jwtUtil.extractUsername(token, TokenType.ACCESS);
 
-                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                if(username != null && SecurityContextHolder.getContext().getAuthentication() == null){
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                    if (jwtUtil.validateToken(token, username)) {
-                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities());
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
-                    }
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            userDetails, null, userDetails.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
 
             chain.doFilter(request, response);
 
-        } catch(ExpiredJwtException e) {
+        } catch(JwtException | IllegalArgumentException e) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setContentType("application/json");
             response.getWriter().write(
-                    buildError(HttpStatus.UNAUTHORIZED, "O Token utilizado está expirado"));
+                    buildError(HttpStatus.UNAUTHORIZED, "Token JWT inválido ou expirado"));
         }
     }
 

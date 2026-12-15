@@ -1,4 +1,4 @@
-package com.projeto.usuario.usuario.business.dto.telefone;
+package com.projeto.usuario.usuario.business.dto.response.telefone;
 
 public record TelefoneResponseDTO(
         Long id,

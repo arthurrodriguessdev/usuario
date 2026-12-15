@@ -1,5 +1,6 @@
 package com.projeto.usuario.usuario.infraestructure.security;
 
+import com.projeto.usuario.usuario.infraestructure.enums.TokenType;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -15,18 +16,31 @@ public class JwtUtil {
     @Value("${secretKey}")
     private String secretKey;
 
+    private static final long TIME_VALIDATE_REFRESH_TOKEN = 7 * 24 * 60 * 60;
+    private static final long TIME_VALIDATE_ACCESS_TOKEN = 10 * 60;
+    private static final String TOKEN_TYPE_CLAIM = "type";
+
     private SecretKey getSecretKey(){
         byte[] key = Base64.getDecoder().decode(secretKey);
         return Keys.hmacShaKeyFor(key);
     }
 
-    public String generateToken(String username) {
+    private String generateToken(String username, TokenType tokenType, long timeValidate) {
         return Jwts.builder()
                 .subject(username)
+                .claim(TOKEN_TYPE_CLAIM, tokenType.toString().toLowerCase())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
+                .expiration(new Date(System.currentTimeMillis() + (timeValidate * 1000L)))
                 .signWith(getSecretKey())
                 .compact();
+    }
+
+    public String generateAccessToken(String username){
+        return generateToken(username, TokenType.ACCESS, TIME_VALIDATE_ACCESS_TOKEN);
+    }
+
+    public String generateRefreshToken(String username){
+        return generateToken(username, TokenType.REFRESH, TIME_VALIDATE_REFRESH_TOKEN);
     }
 
     public Claims extractClaims(String token) {
@@ -37,16 +51,15 @@ public class JwtUtil {
                 .getPayload();
     }
 
-    public String extractUsername(String token) {
-        return extractClaims(token).getSubject();
-    }
+    public String extractUsername(String token, TokenType expectedType) {
+        Claims claims = extractClaims(token);
+        String actualType = claims.get(TOKEN_TYPE_CLAIM, String.class);
 
-    public boolean isTokenExpired(String token) {
-        return extractClaims(token).getExpiration().before(new Date());
-    }
+        // Verifica se tem o mesmo type (access ou refresh)
+        if (!expectedType.toString().toLowerCase().equals(actualType)) {
+            throw new IllegalArgumentException("Tipo de token inválido");
+        }
 
-    public boolean validateToken(String token, String username) {
-        final String extractedUsername = extractUsername(token);
-        return extractedUsername.equals(username) && !isTokenExpired(token);
+        return claims.getSubject();
     }
 }
