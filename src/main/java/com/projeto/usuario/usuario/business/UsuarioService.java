@@ -183,11 +183,11 @@ public class UsuarioService {
                     )
             );
 
-            log.info("Usuário: {} autenticado com sucesso", loginRequestDTO.email());
-
             // Gerando o refresh token e o access token
             String accessToken = jwtUtil.generateAccessToken(authentication.getName());
             String refreshToken = jwtUtil.generateRefreshToken(authentication.getName());
+
+            log.info("Usuário: {} autenticado com sucesso", loginRequestDTO.email());
             return new LoginDTOResponse(accessToken, refreshToken);
 
         } catch(BadCredentialsException | UsernameNotFoundException | AuthorizationDeniedException e){
@@ -196,12 +196,17 @@ public class UsuarioService {
         }
     }
 
-    public String refreshToken(RefreshTokenDTORequest refreshTokenDTORequest){
+    public LoginDTOResponse refreshToken(RefreshTokenDTORequest refreshTokenDTORequest){
         String refreshToken = refreshTokenDTORequest.refreshToken();
 
         try {
             String username = jwtUtil.extractUsername(refreshToken, TokenType.REFRESH);
-            return jwtUtil.generateAccessToken(username);
+
+            String novoAccessToken = jwtUtil.generateAccessToken(username);
+            String novoRefreshToken = jwtUtil.generateRefreshToken(username);
+
+            // TODO: invalidar o 'refreshToken' recebido e retornar o 'novoRefreshToken'
+            return new LoginDTOResponse(novoAccessToken, novoRefreshToken);
 
         } catch(JwtException | IllegalArgumentException e){
             throw new UnauthorizedException("Refresh token inválido ou expirado", e);

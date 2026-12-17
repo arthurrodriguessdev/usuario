@@ -97,7 +97,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/auth/refresh")
-    public ResponseEntity<String> refreshToken(@RequestBody @Valid RefreshTokenDTORequest refreshTokenDTORequest){
+    public ResponseEntity<LoginDTOResponse> refreshToken(@RequestBody @Valid RefreshTokenDTORequest refreshTokenDTORequest){
         return ResponseEntity.ok()
                 .body(usuarioService.refreshToken(refreshTokenDTORequest));
     }
