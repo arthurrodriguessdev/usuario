@@ -7,6 +7,7 @@ import com.projeto.usuario.usuario.business.dto.request.endereco.EnderecoRequest
 import com.projeto.usuario.usuario.business.dto.request.telefone.TelefoneRequestDTO;
 import com.projeto.usuario.usuario.business.dto.request.usuario.UsuarioRequestDTO;
 import com.projeto.usuario.usuario.business.dto.response.auth.LoginDTOResponse;
+import com.projeto.usuario.usuario.business.dto.response.auth.ValidateAuthenticationDTOResponse;
 import com.projeto.usuario.usuario.business.dto.response.endereco.EnderecoResponseDTO;
 import com.projeto.usuario.usuario.business.dto.response.telefone.TelefoneResponseDTO;
 import com.projeto.usuario.usuario.business.dto.response.usuario.UsuarioResponseDTO;
@@ -21,6 +22,7 @@ import com.projeto.usuario.usuario.infraestructure.repository.EnderecoRepository
 import com.projeto.usuario.usuario.infraestructure.repository.TelefoneRepository;
 import com.projeto.usuario.usuario.infraestructure.repository.UsuarioRepository;
 import com.projeto.usuario.usuario.infraestructure.security.JwtUtil;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -210,6 +212,48 @@ public class UsuarioService {
 
         } catch(JwtException | IllegalArgumentException e){
             throw new UnauthorizedException("Refresh token inválido ou expirado", e);
+        }
+    }
+
+    /**
+     * Valida a autenticação do usuário.
+     *
+     * O processo de validação segue as seguintes regras:
+     * <ul>
+     *     <li>Se o access token for válido, retorna um DTO indicando que o usuário está autenticado.</li>
+     *     <li>Se o access token estiver expirado, verifica o refresh token e, caso seja válido,
+     *         gera novos tokens de acesso e atualização.
+     *     </li>
+     *     <li>Se os tokens forem inválidos ou ocorrer qualquer outra falha na validação,
+     *         retorna um DTO indicando que o usuário não está autenticado.
+     *     </li>
+     * </ul>
+     *
+     * @param accessToken token de acesso utilizado para autenticar o usuário.
+     * @param refreshToken token utilizado para renovar a autenticação quando o access token expira.
+     * @return ValidateAuthenticationDTOResponse contendo o status da autenticação e, quando necessário, os novos tokens gerados.
+     */
+    public ValidateAuthenticationDTOResponse validateAuthentication(String accessToken, String refreshToken){
+        try{
+            jwtUtil.extractUsername(accessToken, TokenType.ACCESS);
+            return new ValidateAuthenticationDTOResponse(true, null, null);
+
+        } catch(ExpiredJwtException exception){
+            try {
+                jwtUtil.extractUsername(refreshToken, TokenType.REFRESH);
+                LoginDTOResponse newTokens = this.refreshToken(new RefreshTokenDTORequest(refreshToken));
+                return new ValidateAuthenticationDTOResponse(
+                        true,
+                        newTokens.accessToken(),
+                        newTokens.refreshToken()
+                );
+
+            } catch(Exception internException){
+                return new ValidateAuthenticationDTOResponse(false, null, null);
+            }
+
+        } catch(Exception exception){
+            return new ValidateAuthenticationDTOResponse(false, null, null);
         }
     }
 }

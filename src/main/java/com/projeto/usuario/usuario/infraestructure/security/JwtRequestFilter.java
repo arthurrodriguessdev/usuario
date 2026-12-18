@@ -21,17 +21,25 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
     private final String refreshEndpoint;
+    private final String validateAuthenticationEndpoint;
 
-    public JwtRequestFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService, String refreshEndpoint) {
+    public JwtRequestFilter(
+            JwtUtil jwtUtil,
+            UserDetailsService userDetailsService,
+            String refreshEndpoint,
+            String validateAuthenticationEndpoint)
+    {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
         this.refreshEndpoint = refreshEndpoint;
+        this.validateAuthenticationEndpoint = validateAuthenticationEndpoint;
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // O endpoint de refresh deve ser ignorado pelos filtros
-        return refreshEndpoint.equals(request.getServletPath());
+        String path = request.getServletPath();
+        return refreshEndpoint.equals(path) || validateAuthenticationEndpoint.equals(path);
     }
 
     @Override

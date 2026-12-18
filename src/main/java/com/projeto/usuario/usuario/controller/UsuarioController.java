@@ -9,11 +9,13 @@ import com.projeto.usuario.usuario.business.dto.request.telefone.TelefoneRequest
 import com.projeto.usuario.usuario.business.dto.request.usuario.UsuarioRequestDTO;
 import com.projeto.usuario.usuario.business.dto.response.ViaCepResponseDTO;
 import com.projeto.usuario.usuario.business.dto.response.auth.LoginDTOResponse;
+import com.projeto.usuario.usuario.business.dto.response.auth.ValidateAuthenticationDTOResponse;
 import com.projeto.usuario.usuario.business.dto.response.endereco.EnderecoResponseDTO;
 import com.projeto.usuario.usuario.business.dto.response.telefone.TelefoneResponseDTO;
 import com.projeto.usuario.usuario.business.dto.response.usuario.UsuarioResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -100,6 +102,15 @@ public class UsuarioController {
     public ResponseEntity<LoginDTOResponse> refreshToken(@RequestBody @Valid RefreshTokenDTORequest refreshTokenDTORequest){
         return ResponseEntity.ok()
                 .body(usuarioService.refreshToken(refreshTokenDTORequest));
+    }
+
+    @GetMapping("/auth/validate")
+    public ResponseEntity<ValidateAuthenticationDTOResponse> validateAuthentication(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String accessToken,
+            @RequestHeader("X-Refresh-Token") String refreshToken
+    ){
+        return ResponseEntity.ok()
+                .body(usuarioService.validateAuthentication(accessToken, refreshToken));
     }
 
     @GetMapping("/enderecos/cep")
